@@ -1,165 +1,119 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09070d">
-  <meta name="description" content="وردة صغيرة مرسومة من كلمات الحب. A little rose made of words.">
-  <title>وردة من الكلام</title>
-  <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #09070d; color: #fff3fa; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 50% 48%, #21101d 0, #100a13 38%, #09070d 78%); }
-    main { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: clamp(1.25rem, 4vw, 2.5rem) 1rem 1.25rem; }
-    header { text-align: center; z-index: 1; }
-    h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.5rem); font-weight: 650; letter-spacing: -.04em; }
-    header p { margin: .55rem 0 0; color: #c4aebb; font-size: .95rem; }
-    .scene { position: relative; width: min(100%, 760px); min-height: 0; height: 100%; }
-    canvas { display: block; width: 100%; height: 100%; min-height: 420px; }
-    footer { display: flex; flex-direction: column; align-items: center; gap: .75rem; z-index: 1; }
-    button { border: 1px solid #986180; border-radius: 999px; padding: .7rem 1.15rem; color: #fff3fa; background: #2b1527; font: inherit; cursor: pointer; transition: background .2s, transform .2s; }
-    button:hover { background: #48203c; transform: translateY(-1px); }
-    button:focus-visible { outline: 2px solid #ffb8df; outline-offset: 3px; }
-    #status { min-height: 1.2em; color: #d7bdcf; font-size: .8rem; }
-    @media (max-height: 650px) { main { padding-top: .8rem; padding-bottom: .5rem; } header p { margin-top: .2rem; } canvas { min-height: 300px; } footer { gap: .3rem; } }
-    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
-  </style>
-</head>
-<body>
-  <main>
-    <header>
-      <h1>وردة من الكلام</h1>
-      <p>A little something, just for you.</p>
-    </header>
-    <div class="scene">
-      <canvas id="rose" role="img" aria-label="وردة متحركة مرسومة من كلمات الحب"></canvas>
-    </div>
-    <footer>
-      <button id="share" type="button">شارك الوردة</button>
-      <span id="status" aria-live="polite"></span>
-    </footer>
-  </main>
-  <script>
-    (() => {
-      const canvas = document.querySelector('#rose');
-      const ctx = canvas.getContext('2d');
-      const status = document.querySelector('#status');
-      const words = 'iloveyou';
-      const phrases = ['I love you', 'Bahebak', "Je t'aime", 'Te quiero', 'Ti amo', 'Ich liebe dich', 'Seni seviyorum', 'Kocham cie', 'Wo ai ni'];
-      const pink = [[70, 0, 40], [255, 190, 225]];
-      const green = [[0, 45, 30], [130, 255, 180]];
-      const smooth = value => { const x = Math.max(0, Math.min(1, value)); return x * x * (3 - 2 * x); };
-      const petals = [];
-      const stem = [];
-      const leaves = [];
-      const floating = Array.from({ length: 14 }, () => ({ text: phrases[Math.floor(Math.random() * phrases.length)], x: Math.random(), y: Math.random(), speed: 8 + Math.random() * 14 }));
-      let width = 0, height = 0, pixelRatio = 1, started = performance.now();
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Text Rose</title>
+<meta name="claude:search" content="An animated 3D rose drawn from the letters of iloveyou, with I love you floating by in several languages. A button plays a soft looping melody.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050308}
+body{display:flex;flex-direction:column;align-items:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+canvas{flex:1;min-height:0;width:100%;object-fit:contain}
+button{margin:8px 0 16px;width:180px;height:46px;border-radius:23px;border:2px solid #ffbee1;background:#640f3c;color:#ffbee1;font:700 16px Consolas,monospace;cursor:pointer}
+button:hover{background:#961e5a}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+<canvas width="700" height="900" role="img" aria-label="A rose made of the words I love you"></canvas>
+<button id="b">Play music</button>
+<script>
+const W=700,H=900,TEXT="iloveyou",SH=12,TAU=Math.PI*2;
+const PHRASES=["I love you","Bahebak","Je t'aime","Te quiero","Ti amo","Ich liebe dich","Seni seviyorum","Kocham cie","Wo ai ni"];
+const g=document.querySelector("canvas").getContext("2d");
+const smooth=x=>{x=Math.min(Math.max(x,0),1);return x*x*(3-2*x)};
+const glyphs=(lo,hi)=>Array.from({length:SH},(_,i)=>[...TEXT].map(ch=>{
+  const c=document.createElement("canvas");c.width=11;c.height=16;const x=c.getContext("2d");
+  x.font="bold 14px Consolas,'Courier New',monospace";x.textBaseline="top";
+  x.fillStyle=`rgb(${lo.map((v,k)=>v+(hi[k]-v)*i/(SH-1)|0)})`;x.fillText(ch,0,1);return c}));
+const pink=glyphs([70,0,40],[255,190,225]),green=glyphs([0,45,30],[130,255,180]);
+const floats=Array.from({length:16},()=>[PHRASES[Math.random()*PHRASES.length|0],20+Math.random()*(W-170),Math.random()*H,8+Math.random()*17]);
 
-      for (let layer = 0; layer < 6; layer++) {
-        const layerSize = .68 + layer * .075;
-        for (let petal = 0; petal < 5; petal++) {
-          const base = petal * Math.PI * 2 / 5 + layer * .7;
-          for (let i = 0; i < 17; i++) {
-            const u = i / 16;
-            const radius = (.12 + 1.05 * u) * layerSize;
-            const halfWidth = .52 * Math.sin(Math.PI * (.12 + .72 * u)) * layerSize;
-            for (let j = 0; j < 7; j++) {
-              const v = j / 3 - 1;
-              const across = halfWidth * v;
-              const angle = base + (across / (radius + .25));
-              petals.push({ x: radius * Math.cos(angle), y: .12 + .78 * u - .11 * v * v - layer * .018, z: radius * Math.sin(angle), shade: .15 + .6 * Math.pow(u, 1.3) + .25 * Math.pow(Math.abs(v), 4), char: words[(layer * 595 + petal * 119 + i * 7 + j) % words.length] });
-            }
-          }
-        }
+function petals(bloom,out){
+  for(let layer=0;layer<6;layer++){
+    const k=layer/5,tilt=.12+.12*k+bloom*(.15+1.15*k),len=.75+.55*k;
+    let r=.08,y=0;
+    for(let i=0;i<16;i++){
+      const u=i/15,th=tilt*(.45+.9*u)-(1-bloom)*.9*u*u;
+      r+=Math.sin(th)*len/16;y+=Math.cos(th)*len/16;
+      const half=len*.55*Math.sin(Math.PI*(.12+.72*u));
+      for(let p=0;p<5;p++)for(let j=0;j<15;j++){
+        const v=j/7-1,a=p*TAU/5+layer*.7+half/(r+.25)*v,rr=r*(1+.12*v*v);
+        out.push([rr*Math.cos(a),y+.1*v*v-.02*layer,rr*Math.sin(a),i>13?1:.15+.6*u**1.3+.25*v**4,1]);
       }
-      for (let i = 0; i < 50; i++) {
-        const t = i / 49;
-        for (let j = 0; j < 5; j++) {
-          const a = j * Math.PI * 2 / 5;
-          stem.push({ x: .045 * Math.cos(a), y: -2.55 + 2.55 * t, z: .045 * Math.sin(a), shade: .35 + .35 * Math.max(Math.cos(a), 0), t, char: words[(i + j) % words.length] });
-        }
-      }
-      for (const [side, base] of [[1, -1.7], [-1, -1.2]]) {
-        for (let i = 0; i < 20; i++) {
-          const u = i / 19;
-          for (let j = 0; j < 7; j++) {
-            const v = j / 3 - 1;
-            leaves.push({ x: side * 1.2 * u, y: base + (.7 * u - .45 * u * u), z: .32 * Math.sin(Math.PI * u) * v, t: u, shade: Math.abs(v) < .1 ? .85 : .25 + .4 * u + .2 * Math.abs(v), char: words[(i * 3 + j) % words.length] });
-          }
-        }
-      }
+    }
+  }
+}
+function plant(grow,out){
+  for(let i=0;i<60&&i/59<=grow;i++)for(let k=0;k<7;k++){
+    const a=k*TAU/6;
+    out.push([.07*Math.cos(a),-2.6+2.6*i/59,.07*Math.sin(a),.35+.35*Math.max(Math.cos(a),0),0]);
+  }
+  const s=smooth(grow*1.4-.4);
+  for(const [side,base] of [[1,-1.7],[-1,-1.2]])
+    for(let i=0;i<20;i++)for(let j=0;j<11;j++){
+      const u=i/19,v=j/5-1,w=.32*Math.sin(Math.PI*u)*v;
+      out.push([side*1.2*u*s,base+(.7*u-.45*u*u)*s,w*s,Math.abs(v)<.1?.85:.25+.4*u+.2*Math.abs(v),0]);
+    }
+}
 
-      function resize() {
-        const rect = canvas.getBoundingClientRect();
-        pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-        width = rect.width; height = rect.height;
-        canvas.width = Math.round(width * pixelRatio);
-        canvas.height = Math.round(height * pixelRatio);
-        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      }
-      const colorAt = (ramp, amount) => {
-        const t = Math.max(0, Math.min(1, amount));
-        return `rgb(${ramp[0].map((c, i) => Math.round(c + (ramp[1][i] - c) * t)).join(',')})`;
-      };
-      function draw(now) {
-        const elapsed = (now - started) / 1000;
-        const cycle = elapsed % 20;
-        const grow = smooth(cycle / 4);
-        const bloom = smooth((cycle - 4) / 6);
-        const zoom = 1 + 1.05 * smooth((cycle - 12) / 3) * (1 - smooth((cycle - 17) / 3));
-        const scale = Math.min(width / 4.5, height / 5.2) * zoom;
-        const yaw = elapsed * .35, pitch = .35 + .45 * bloom;
-        const centerX = width / 2, centerY = height * .53;
-        ctx.clearRect(0, 0, width, height);
-        ctx.font = 'bold 10px ui-monospace, monospace';
-        ctx.textAlign = 'center';
-        for (const item of floating) {
-          ctx.fillStyle = 'rgba(190, 162, 187, .48)';
-          ctx.font = '14px ui-monospace, monospace';
-          ctx.fillText(item.text, item.x * width, ((item.y * height - item.speed * elapsed) % height + height) % height);
-        }
+let t0,last=0,pts=[],key="",X,Y,Z,I,next;
+const BINS=64,head=new Int32Array(BINS);
+function frame(now){
+  requestAnimationFrame(frame);
+  if(now-last<30)return;
+  last=now;t0??=now;const t=(now-t0)/1000,c=t%20;
+  const grow=smooth(c/4),bloom=smooth((c-4)/6),open=smooth(c/3);
+  const zoom=1+1.3*smooth((c-12)/3)*(1-smooth((c-17)/3)),focus=smooth((zoom-1)/1.3);
+  const k=grow.toFixed(3)+bloom.toFixed(3);
+  if(k!==key){
+    key=k;pts=[];petals(bloom,pts);
+    for(const p of pts){p[0]*=open;p[1]=p[1]*open-2.6*(1-grow);p[2]*=open}
+    plant(grow,pts);
+    const n=pts.length;X=new Float32Array(n);Y=new Float32Array(n);Z=new Float32Array(n);I=new Array(n);next=new Int32Array(n);
+  }
+  const yaw=t*.35,pitch=.35+.55*bloom,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  head.fill(-1);
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i],x=p[0]*cy-p[2]*sy,z0=p[0]*sy+p[2]*cy,y=p[1]*cp-z0*sp,z=p[1]*sp+z0*cp,sc=190*zoom*7/(7-z);
+    X[i]=W/2+x*sc;Y[i]=H*(.42+.08*focus)-(y-.2*focus)*sc;
+    const light=Math.min(Math.max(p[3]*(.8+.25*z),0),1);
+    I[i]=(p[4]?pink:green)[light*(SH-1)|0][i%TEXT.length];
+    const d=Math.min(Math.max((z+4)*8|0,0),BINS-1);next[i]=head[d];head[d]=i;
+  }
+  g.fillStyle="#050308";g.fillRect(0,0,W,H);
+  g.font="16px Consolas,'Courier New',monospace";g.textBaseline="top";g.fillStyle="#6e6478";
+  for(const [s,x,y,v] of floats)g.fillText(s,x,((y-v*t)%H+H)%H);
+  for(let d=0;d<BINS;d++)for(let i=head[d];i>=0;i=next[i])
+    if(X[i]>-11&&X[i]<W&&Y[i]>-16&&Y[i]<H)g.drawImage(I[i],X[i]|0,Y[i]|0);
+}
+requestAnimationFrame(frame);
 
-        const drawPoints = (points, colorRamp, isPetal) => {
-          for (const point of points) {
-            const amount = isPetal ? bloom : grow;
-            if (isPetal && amount < .015) continue;
-            if (!isPetal && point.t > grow) continue;
-            const x0 = point.x * amount;
-            const y0 = isPetal ? point.y * amount - 2.6 * (1 - grow) : point.y * grow;
-            const z0 = point.z * amount;
-            const xr = x0 * Math.cos(yaw) - z0 * Math.sin(yaw);
-            const zr = x0 * Math.sin(yaw) + z0 * Math.cos(yaw);
-            const yr = y0 * Math.cos(pitch) - zr * Math.sin(pitch);
-            const z = y0 * Math.sin(pitch) + zr * Math.cos(pitch);
-            const perspective = scale * 7 / (7 - z);
-            const sx = centerX + xr * perspective;
-            const sy = centerY - yr * perspective;
-            if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) continue;
-            const light = Math.max(0, Math.min(1, point.shade * (.8 + .25 * z)));
-            ctx.fillStyle = colorAt(colorRamp, light);
-            ctx.fillText(point.char, sx, sy);
-          }
-        };
-        drawPoints(petals, pink, true);
-        drawPoints(stem, green, false);
-        drawPoints(leaves, green, false);
-        requestAnimationFrame(draw);
-      }
-      const observer = new ResizeObserver(resize);
-      observer.observe(canvas);
-      resize();
-      requestAnimationFrame(draw);
-
-      document.querySelector('#share').addEventListener('click', async () => {
-        const shareData = { title: 'وردة من الكلام', text: 'A little rose made of words 🌹', url: location.href };
-        try {
-          if (navigator.share) await navigator.share(shareData);
-          else { await navigator.clipboard.writeText(location.href); status.textContent = 'اتنسخ اللينك، ابعته لصحابك!'; }
-        } catch (error) {
-          if (error.name !== 'AbortError') status.textContent = 'مش قادر أشارك اللينك من هنا. انسخه من شريط العنوان.';
-        }
-      });
-    })();
-  </script>
-</body>
-</html>
+function melody(ac){
+  const rate=ac.sampleRate,beat=.75;
+  const bars=[[48,64,67,76,79],[45,60,64,76,72],[41,57,60,69,72],[43,59,62,74,71],[48,64,67,72,76],[41,57,60,77,76],[43,59,62,74,67],[48,64,67,72,72]];
+  const buf=ac.createBuffer(1,rate*(bars.length*3*beat+2)|0,rate),o=buf.getChannelData(0);
+  const note=(m,start,dur,vol)=>{
+    const f=440*2**((m-69)/12),i0=rate*start|0;
+    for(let i=0;i<rate*dur;i++){const t=i/rate;
+      o[i0+i]+=vol*(Math.sin(TAU*f*t)+.25*Math.sin(2*TAU*f*t))*Math.min(t/.03,1)*Math.exp(-2.2*t/dur)*Math.min((dur-t)/.1,1)}
+  };
+  bars.forEach(([bass,a,b,m1,m2],n)=>{
+    const s=n*3*beat;
+    note(bass,s,3*beat,.35);
+    [a,b,a+12,b,a].forEach((m,k)=>note(m,s+(k+1)*beat/2,beat*1.5,.14));
+    note(m1,s,2*beat,.32);note(m2,s+2*beat,1.5*beat,.28);
+  });
+  const peak=o.reduce((p,v)=>Math.max(p,Math.abs(v)),0);
+  o.forEach((v,i)=>o[i]=v/peak*.6);
+  return buf;
+}
+let ac,playing=false;
+document.getElementById("b").onclick=e=>{
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    const src=ac.createBufferSource();src.buffer=melody(ac);src.loop=true;src.connect(ac.destination);src.start();
+  }
+  playing=!playing;
+  playing?ac.resume():ac.suspend();
+  e.target.textContent=playing?"Pause":"Play music";
+};
+</script>
